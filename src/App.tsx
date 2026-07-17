@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Printer, Calculator, ChevronRight, LayoutGrid, Layers, FileText, ArrowLeft, Layers2, TrendingUp, RefreshCw } from 'lucide-react';
 import DigitalCalculator from './components/DigitalCalculator';
 import VinilCalculator from './components/VinilCalculator';
+import OffsetCalculator from './components/OffsetCalculator';
 
 export default function App() {
-  const [currentApp, setCurrentApp] = useState<'menu' | 'digital' | 'vinil'>('menu');
+  const [currentApp, setCurrentApp] = useState<'menu' | 'digital' | 'vinil' | 'offset'>('menu');
   const [rates, setRates] = useState<{ bcv: number; paralelo: number; loading: boolean }>({
     bcv: 36.5,
     paralelo: 42.0,
@@ -102,7 +103,7 @@ export default function App() {
             </div>
 
             {/* Selector Cards Container */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-3xl">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-5xl">
               
               {/* CARD A: DIGITAL & TALONARIOS */}
               <button
@@ -152,11 +153,35 @@ export default function App() {
                 </div>
               </button>
 
+              {/* CARD C: OFFSET IMPRENTA */}
+              <button
+                type="button"
+                onClick={() => setCurrentApp('offset')}
+                className="group text-left bg-gradient-to-b from-slate-950/60 to-slate-950/20 border border-slate-800/80 hover:border-emerald-500/50 rounded-3xl p-6 shadow-md hover:shadow-emerald-500/5 transition-all duration-300 transform hover:-translate-y-1 flex flex-col justify-between h-72 cursor-pointer relative overflow-hidden"
+              >
+                <div className="absolute -top-10 -right-10 w-32 h-32 bg-emerald-500/5 rounded-full blur-2xl group-hover:bg-emerald-500/10 transition-colors"></div>
+                
+                <div className="p-4 bg-emerald-950/50 text-emerald-450 rounded-2xl border border-emerald-500/20 w-fit group-hover:scale-110 transition-transform duration-300">
+                  <Layers className="h-6 w-6" />
+                </div>
+
+                <div className="space-y-2 mt-4 relative z-10">
+                  <span className="text-[9px] font-bold text-emerald-450 uppercase tracking-widest font-mono">Tirajes Voluminosos</span>
+                  <h3 className="text-lg font-bold text-white font-display flex items-center gap-2 group-hover:text-emerald-300 transition">
+                    Imprenta Offset
+                    <ChevronRight className="h-4 w-4 text-slate-500 group-hover:text-emerald-450 transition transform group-hover:translate-x-1" />
+                  </h3>
+                  <p className="text-xs text-slate-400 leading-normal font-medium">
+                    Diseñado para KORD 64 y GTO 52/46. Costo real de producción + 30%, planchas CTP variables, montaje y mermas técnicas de puesta a punto.
+                  </p>
+                </div>
+              </button>
+
             </div>
 
             {/* Micro Info bar */}
             <div className="text-[10px] text-slate-550 flex items-center gap-4 border-t border-slate-800/60 pt-6 w-full max-w-xl justify-center select-none font-medium">
-              <span className="flex items-center gap-1"><LayoutGrid className="w-3.5 h-3.5" /> 2 Módulos Integrados</span>
+              <span className="flex items-center gap-1"><LayoutGrid className="w-3.5 h-3.5" /> 3 Módulos Integrados</span>
               <span className="text-slate-700">|</span>
               <span className="flex items-center gap-1"><Layers className="w-3.5 h-3.5" /> Fórmulas Sin Sesgo de IA</span>
               <span className="text-slate-700">|</span>
@@ -180,7 +205,7 @@ export default function App() {
               </button>
               
               <span className="text-xs font-mono font-bold text-slate-500">
-                Módulo: {currentApp === 'digital' ? 'Imprenta Carioprint' : 'Ploteo de Viniles'}
+                Módulo: {currentApp === 'digital' ? 'Imprenta Carioprint' : currentApp === 'vinil' ? 'Ploteo de Viniles' : 'Imprenta Offset'}
               </span>
             </div>
 
@@ -188,8 +213,10 @@ export default function App() {
             <div className="bg-slate-50 text-slate-800 rounded-3xl overflow-hidden shadow-2xl border border-slate-200/50">
               {currentApp === 'digital' ? (
                 <DigitalCalculator liveBcv={rates.bcv} liveParalelo={rates.paralelo} />
-              ) : (
+              ) : currentApp === 'vinil' ? (
                 <VinilCalculator liveBcv={rates.bcv} liveParalelo={rates.paralelo} />
+              ) : (
+                <OffsetCalculator liveBcv={rates.bcv} liveParalelo={rates.paralelo} />
               )}
             </div>
             
