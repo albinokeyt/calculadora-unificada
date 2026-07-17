@@ -7,13 +7,15 @@ interface QuoteTableProps {
   selectedFormat: SheetFormat;
   selectedPaper: PaperType;
   units: number;
+  exchangeRate: number;
 }
 
 export default function QuoteTable({
   estimation,
   selectedFormat,
   selectedPaper,
-  units
+  units,
+  exchangeRate
 }: QuoteTableProps) {
   const { isCorteFinal, columns } = estimation;
 
@@ -112,7 +114,10 @@ export default function QuoteTable({
                 <td className="py-3.5 pr-4 text-slate-300 text-xs">Costo por tiempo de impresión</td>
                 {columns.map((col, idx) => (
                   <td key={col.title} className={`py-3.5 px-4 text-right font-mono text-xs font-semibold ${idx === bestColIndex && !isCorteFinal ? 'bg-emerald-950/10 text-emerald-300' : 'text-slate-200'}`}>
-                    $ {formatCurrency(col.rows.tiempo)}
+                    <div className="flex flex-col items-end">
+                      <span>$ {formatCurrency(col.rows.tiempo)}</span>
+                      <span className="text-[10px] text-slate-400 font-normal">Bs. {formatCurrency(col.rows.tiempo * exchangeRate)}</span>
+                    </div>
                   </td>
                 ))}
               </tr>
@@ -122,7 +127,10 @@ export default function QuoteTable({
                 <td className="py-3.5 pr-4 text-slate-300 text-xs">Costo de impresión (Clic)</td>
                 {columns.map((col, idx) => (
                   <td key={col.title} className={`py-3.5 px-4 text-right font-mono text-xs font-semibold ${idx === bestColIndex && !isCorteFinal ? 'bg-emerald-950/10 text-emerald-300' : 'text-slate-200'}`}>
-                    $ {formatCurrency(col.rows.clic)}
+                    <div className="flex flex-col items-end">
+                      <span>$ {formatCurrency(col.rows.clic)}</span>
+                      <span className="text-[10px] text-slate-400 font-normal">Bs. {formatCurrency(col.rows.clic * exchangeRate)}</span>
+                    </div>
                   </td>
                 ))}
               </tr>
@@ -132,7 +140,10 @@ export default function QuoteTable({
                 <td className="py-3.5 pr-4 text-slate-300 text-xs">Costo de la máquina</td>
                 {columns.map((col, idx) => (
                   <td key={col.title} className={`py-3.5 px-4 text-right font-mono text-xs font-semibold ${idx === bestColIndex && !isCorteFinal ? 'bg-emerald-950/10 text-emerald-300' : 'text-slate-200'}`}>
-                    $ {formatCurrency(col.rows.tarjetaMaquina)}
+                    <div className="flex flex-col items-end">
+                      <span>$ {formatCurrency(col.rows.tarjetaMaquina)}</span>
+                      <span className="text-[10px] text-slate-400 font-normal">Bs. {formatCurrency(col.rows.tarjetaMaquina * exchangeRate)}</span>
+                    </div>
                   </td>
                 ))}
               </tr>
@@ -142,7 +153,10 @@ export default function QuoteTable({
                 <td className="py-3.5 pr-4 text-slate-300 text-xs">Costo de Papel</td>
                 {columns.map((col, idx) => (
                   <td key={col.title} className={`py-3.5 px-4 text-right font-mono text-xs font-semibold ${idx === bestColIndex && !isCorteFinal ? 'bg-emerald-950/10 text-emerald-300' : 'text-slate-200'}`}>
-                    $ {formatCurrency(col.rows.papel)}
+                    <div className="flex flex-col items-end">
+                      <span>$ {formatCurrency(col.rows.papel)}</span>
+                      <span className="text-[10px] text-slate-400 font-normal">Bs. {formatCurrency(col.rows.papel * exchangeRate)}</span>
+                    </div>
                   </td>
                 ))}
               </tr>
@@ -152,7 +166,10 @@ export default function QuoteTable({
                 <td className="py-3.5 pr-4 text-slate-300 text-xs">Pre-impresión</td>
                 {columns.map((col, idx) => (
                   <td key={col.title} className={`py-3.5 px-4 text-right font-mono text-xs font-semibold ${idx === bestColIndex && !isCorteFinal ? 'bg-emerald-950/10 text-emerald-300' : 'text-slate-200'}`}>
-                    $ {formatCurrency(col.rows.preImpresion)}
+                    <div className="flex flex-col items-end">
+                      <span>$ {formatCurrency(col.rows.preImpresion)}</span>
+                      <span className="text-[10px] text-slate-400 font-normal">Bs. {formatCurrency(col.rows.preImpresion * exchangeRate)}</span>
+                    </div>
                   </td>
                 ))}
               </tr>
@@ -162,7 +179,10 @@ export default function QuoteTable({
                 <td className="py-4 pr-4 text-xs tracking-wide">Totales (Costo Producción)</td>
                 {columns.map((col, idx) => (
                   <td key={col.title} className={`py-4 px-4 text-right font-mono text-sm ${idx === bestColIndex && !isCorteFinal ? 'text-emerald-400 bg-emerald-950/20' : 'text-white'}`}>
-                    $ {formatCurrency(col.rows.totals)}
+                    <div className="flex flex-col items-end">
+                      <span>$ {formatCurrency(col.rows.totals)}</span>
+                      <span className="text-[10px] text-slate-400 font-normal">Bs. {formatCurrency(col.rows.totals * exchangeRate)}</span>
+                    </div>
                   </td>
                 ))}
               </tr>
@@ -172,7 +192,10 @@ export default function QuoteTable({
                 <td className="py-3.5 pr-4 text-slate-300 text-xs">Utilidad Comercial</td>
                 {columns.map((col, idx) => (
                   <td key={col.title} className={`py-3.5 px-4 text-right font-mono text-xs font-semibold ${idx === bestColIndex && !isCorteFinal ? 'bg-emerald-950/10 text-emerald-300' : 'text-slate-200'}`}>
-                    $ {formatCurrency(col.rows.utilidad)}
+                    <div className="flex flex-col items-end">
+                      <span>$ {formatCurrency(col.rows.utilidad)}</span>
+                      <span className="text-[10px] text-slate-400 font-normal">Bs. {formatCurrency(col.rows.utilidad * exchangeRate)}</span>
+                    </div>
                   </td>
                 ))}
               </tr>
@@ -182,7 +205,10 @@ export default function QuoteTable({
                 <td className="py-3.5 pr-4 text-slate-300 text-xs">IVA (16%)</td>
                 {columns.map((col, idx) => (
                   <td key={col.title} className={`py-3.5 px-4 text-right font-mono text-xs font-semibold ${idx === bestColIndex && !isCorteFinal ? 'bg-emerald-950/10 text-emerald-300' : 'text-slate-200'}`}>
-                    $ {formatCurrency(col.rows.iva)}
+                    <div className="flex flex-col items-end">
+                      <span>$ {formatCurrency(col.rows.iva)}</span>
+                      <span className="text-[10px] text-slate-400 font-normal">Bs. {formatCurrency(col.rows.iva * exchangeRate)}</span>
+                    </div>
                   </td>
                 ))}
               </tr>
@@ -202,7 +228,10 @@ export default function QuoteTable({
                         isBest ? 'text-emerald-400 bg-emerald-500/10 font-black' : 'text-white'
                       }`}
                     >
-                      ${formatCurrency(col.rows.precioTotal)}
+                      <div className="flex flex-col items-end justify-center">
+                        <span>${formatCurrency(col.rows.precioTotal)}</span>
+                        <span className="text-xs text-slate-400 font-bold mt-1">Bs. {formatCurrency(col.rows.precioTotal * exchangeRate)}</span>
+                      </div>
                     </td>
                   );
                 })}

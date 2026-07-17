@@ -1,19 +1,47 @@
-import React, { useState } from 'react';
-import { Printer, Calculator, ChevronRight, LayoutGrid, Layers, FileText, ArrowLeft, Layers2 } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Printer, Calculator, ChevronRight, LayoutGrid, Layers, FileText, ArrowLeft, Layers2, TrendingUp, RefreshCw } from 'lucide-react';
 import DigitalCalculator from './components/DigitalCalculator';
 import VinilCalculator from './components/VinilCalculator';
 
 export default function App() {
   const [currentApp, setCurrentApp] = useState<'menu' | 'digital' | 'vinil'>('menu');
+  const [rates, setRates] = useState<{ bcv: number; paralelo: number; loading: boolean }>({
+    bcv: 36.5,
+    paralelo: 42.0,
+    loading: true
+  });
+
+  const fetchRates = () => {
+    setRates(prev => ({ ...prev, loading: true }));
+    fetch('https://ve.dolarapi.com/v1/dolar')
+      .then(res => res.json())
+      .then(data => {
+        if (Array.isArray(data)) {
+          const bcvVal = data.find((r: any) => r.slug === 'bcv')?.valor || 36.5;
+          const paraleloVal = data.find((r: any) => r.slug === 'enparalelovzla' || r.slug === 'paralelo')?.valor || 42.0;
+          setRates({ bcv: bcvVal, paralelo: paraleloVal, loading: false });
+        } else {
+          setRates(prev => ({ ...prev, loading: false }));
+        }
+      })
+      .catch(err => {
+        console.error("Error cargando tasas cambiarias:", err);
+        setRates(prev => ({ ...prev, loading: false }));
+      });
+  };
+
+  useEffect(() => {
+    fetchRates();
+  }, []);
 
   return (
     <div className="min-h-screen bg-slate-900 text-slate-100 flex flex-col font-sans selection:bg-indigo-500/30 selection:text-indigo-200">
       
       {/* GLOBAL HEADER BAR */}
       <header className="no-print bg-slate-950 border-b border-slate-800 px-6 py-4 sticky top-0 z-50 shadow-md">
-        <div className="max-w-7xl mx-auto flex justify-between items-center">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
           
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 w-full sm:w-auto">
             {currentApp !== 'menu' && (
               <button
                 type="button"
@@ -37,12 +65,23 @@ export default function App() {
             </div>
           </div>
 
-          {currentApp === 'menu' && (
-            <div className="hidden sm:flex items-center gap-2.5 px-3 py-1 bg-slate-900/60 border border-slate-800/80 rounded-lg text-xs">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span className="text-slate-400 font-semibold font-mono">Modo Offline Activo</span>
+          {/* DYNAMIC EXCHANGE RATES WIDGET */}
+          <div className="flex items-center gap-3 bg-slate-900/60 border border-slate-800/80 rounded-xl px-3 py-1.5 text-xs w-full sm:w-auto justify-between sm:justify-start">
+            <div className="flex items-center gap-2 font-mono">
+              <TrendingUp className="h-3.5 w-3.5 text-emerald-500" />
+              <span className="text-slate-400 font-semibold text-[10px] uppercase">Tasas del Día:</span>
+              <span className="text-slate-200">BCV: <strong className="text-white font-extrabold font-mono">Bs. {rates.bcv.toFixed(2)}</strong></span>
+              <span className="text-slate-500">|</span>
+              <span className="text-slate-200">Paralelo: <strong className="text-white font-extrabold font-mono">Bs. {rates.paralelo.toFixed(2)}</strong></span>
             </div>
-          )}
+            <button
+              onClick={fetchRates}
+              className={`p-1 hover:bg-slate-800 rounded transition cursor-pointer text-slate-400 hover:text-white ${rates.loading ? 'animate-spin' : ''}`}
+              title="Actualizar tasas"
+            >
+              <RefreshCw className="h-3 w-3" />
+            </button>
+          </div>
         </div>
       </header>
 
@@ -147,7 +186,11 @@ export default function App() {
 
             {/* Render app component */}
             <div className="bg-slate-50 text-slate-800 rounded-3xl overflow-hidden shadow-2xl border border-slate-200/50">
-              {currentApp === 'digital' ? <DigitalCalculator /> : <VinilCalculator />}
+              {currentApp === 'digital' ? (
+                <DigitalCalculator liveBcv={rates.bcv} liveParalelo={rates.paralelo} />
+              ) : (
+                <VinilCalculator liveBcv={rates.bcv} liveParalelo={rates.paralelo} />
+              )}
             </div>
             
           </div>

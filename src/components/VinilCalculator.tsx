@@ -37,7 +37,18 @@ const DEFAULT_LABOR_RATE = 20.66;
 const DEFAULT_MARGIN_PCT = 30;
 const DEFAULT_TAX_PCT = 16;
 
-export default function VinilCalculator() {
+export default function VinilCalculator({ liveBcv = 36.5, liveParalelo = 42.0 }: { liveBcv?: number; liveParalelo?: number }) {
+  // Exchange rate selection state
+  const [rateType, setRateType] = useState<'bcv' | 'paralelo' | 'manual'>('bcv');
+  const [customRate, setCustomRate] = useState<string>('');
+
+  const activeExchangeRate = useMemo(() => {
+    if (rateType === 'bcv') return liveBcv || 36.5;
+    if (rateType === 'paralelo') return liveParalelo || 42.0;
+    const parsed = parseFloat(customRate);
+    return isNaN(parsed) || parsed <= 0 ? (liveBcv || 36.5) : parsed;
+  }, [rateType, liveBcv, liveParalelo, customRate]);
+
   // --- Persistent Storage Hook For State ---
   const [materials, setMaterials] = useState<Material[]>(() => {
     const saved = localStorage.getItem('cotizador_materials');
@@ -317,6 +328,10 @@ export default function VinilCalculator() {
     return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val);
   };
 
+  const formatBs = (val: number) => {
+    return 'Bs. ' + val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  };
+
   const svgScaleInfo = useMemo(() => {
     const W_roll = quoteInput.quoteType === 'ML' ? activeMaterial.width : 1.0;
     const spacing = quoteInput.spacingMm / 1000;
@@ -351,14 +366,39 @@ export default function VinilCalculator() {
       
       {/* LOCAL CONTROLLERS BAR (NO PRINT) */}
       <div className="no-print bg-slate-900 border-b border-slate-950 px-5 py-3 flex flex-col md:flex-row justify-between items-center gap-3 rounded-t-2xl">
-        <div className="flex items-center gap-3">
-          <div className="h-7 w-7 bg-blue-600 rounded flex items-center justify-center font-bold text-white shadow-md">
-            <Calculator className="h-4 w-4" />
+        <div className="flex flex-wrap items-center justify-between md:justify-start gap-3 w-full md:w-auto">
+          <div className="flex items-center gap-3">
+            <div className="h-7 w-7 bg-blue-600 rounded flex items-center justify-center font-bold text-white shadow-md">
+              <Calculator className="h-4 w-4" />
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold tracking-tight text-white flex items-center gap-2">
+                Calculadora de Ploteo y Viniles <span className="text-[10px] text-slate-400">Gran Formato</span>
+              </h3>
+            </div>
           </div>
-          <div>
-            <h3 className="text-sm font-semibold tracking-tight text-white flex items-center gap-2">
-              Calculadora de Ploteo y Viniles <span className="text-[10px] text-slate-400">Gran Formato</span>
-            </h3>
+
+          <div className="flex items-center gap-2 bg-slate-950 border border-slate-805 px-3 py-1 rounded-lg text-xs">
+            <span className="text-slate-500 font-bold uppercase tracking-wider text-[9px]">Cobro Bs:</span>
+            <select
+              value={rateType}
+              onChange={(e) => setRateType(e.target.value as any)}
+              className="bg-transparent border-0 text-slate-200 text-xs px-1 py-0 rounded outline-none cursor-pointer font-semibold"
+            >
+              <option value="bcv" className="bg-slate-900">BCV (Bs. {(liveBcv || 36.5).toFixed(2)})</option>
+              <option value="paralelo" className="bg-slate-900">Paralelo (Bs. {(liveParalelo || 42.0).toFixed(2)})</option>
+              <option value="manual" className="bg-slate-900">Manual</option>
+            </select>
+            {rateType === 'manual' && (
+              <input
+                type="number"
+                step="0.01"
+                placeholder="Bs/$"
+                value={customRate}
+                onChange={(e) => setCustomRate(e.target.value)}
+                className="w-14 px-1 py-0.2 border border-slate-700 rounded text-center font-mono text-[10px] text-white outline-none bg-slate-900 font-bold"
+              />
+            )}
           </div>
         </div>
         
@@ -535,11 +575,17 @@ export default function VinilCalculator() {
               </div>
               <div className="flex justify-between border-t border-slate-200 pt-2.5 text-base font-bold text-slate-900">
                 <span>Total Cliente final:</span>
-                <span className="font-mono text-lg text-indigo-650">{formatRawUSD(printedDetails.breakdown.totalFinal)}</span>
+                <div className="flex flex-col items-end">
+                  <span className="font-mono text-lg text-indigo-650">{formatRawUSD(printedDetails.breakdown.totalFinal)}</span>
+                  <span className="font-mono text-xs text-slate-500 font-bold">{formatBs(printedDetails.breakdown.totalFinal * activeExchangeRate)}</span>
+                </div>
               </div>
               <div className="flex justify-between text-xs text-slate-500 border-t border-dashed border-slate-200 pt-2">
                 <span>Precio Unitario Promedio:</span>
-                <span className="font-mono font-semibold">{formatRawUSD(printedDetails.breakdown.unitPriceFinal)} / unidad</span>
+                <div className="flex flex-col items-end">
+                  <span className="font-mono font-semibold">{formatRawUSD(printedDetails.breakdown.unitPriceFinal)} / unidad</span>
+                  <span className="font-mono text-[10px] text-slate-400">{formatBs(printedDetails.breakdown.unitPriceFinal * activeExchangeRate)} / unidad</span>
+                </div>
               </div>
             </div>
           </div>
@@ -1223,8 +1269,11 @@ export default function VinilCalculator() {
                       <div className="text-3xl font-black text-white font-mono leading-none tracking-tight pt-1">
                         {formatRawUSD(costBreakdown.totalFinal)}
                       </div>
+                      <div className="text-sm font-bold text-slate-300 font-mono">
+                        {formatBs(costBreakdown.totalFinal * activeExchangeRate)}
+                      </div>
                       <div className="text-[10.5px] text-slate-350 font-mono">
-                        Costo unitario aproximado: <strong className="text-slate-100">{formatRawUSD(costBreakdown.unitPriceFinal)} / ud</strong>
+                        Costo unitario aproximado: <strong className="text-slate-100">{formatRawUSD(costBreakdown.unitPriceFinal)}</strong> ({formatBs(costBreakdown.unitPriceFinal * activeExchangeRate)}) / ud
                       </div>
                     </div>
 
@@ -1579,7 +1628,10 @@ export default function VinilCalculator() {
                           <span className="text-sm font-bold text-slate-800 block font-mono">
                             {formatRawUSD(q.breakdown.totalFinal)}
                           </span>
-                          <span className="text-[9px] text-blue-600 block font-mono font-bold">
+                          <span className="text-[10px] text-slate-550 block font-mono font-bold">
+                            {formatBs(q.breakdown.totalFinal * activeExchangeRate)}
+                          </span>
+                          <span className="text-[9px] text-blue-600 block font-mono font-bold mt-0.5">
                             {formatRawUSD(q.breakdown.unitPriceFinal)} / ud
                           </span>
                         </div>

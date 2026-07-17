@@ -24,7 +24,18 @@ const PIECE_PRESETS = [
   { name: 'Separador', width: 5.0, height: 15.0, description: 'Punto de libro estándar (5x15)' },
 ];
 
-export default function DigitalCalculator() {
+export default function DigitalCalculator({ liveBcv = 36.5, liveParalelo = 42.0 }: { liveBcv?: number; liveParalelo?: number }) {
+  // Exchange rate selection state
+  const [rateType, setRateType] = useState<'bcv' | 'paralelo' | 'manual'>('bcv');
+  const [customRate, setCustomRate] = useState<string>('');
+
+  const activeExchangeRate = useMemo(() => {
+    if (rateType === 'bcv') return liveBcv || 36.5;
+    if (rateType === 'paralelo') return liveParalelo || 42.0;
+    const parsed = parseFloat(customRate);
+    return isNaN(parsed) || parsed <= 0 ? (liveBcv || 36.5) : parsed;
+  }, [rateType, liveBcv, liveParalelo, customRate]);
+
   // Active Mode (Standard printing vs. Receipt Books/Talonarios)
   const [activeTab, setActiveTab] = useState<'standard' | 'talonarios'>('standard');
 
@@ -189,12 +200,37 @@ export default function DigitalCalculator() {
               Cálculo de mermas, optimización dinámica de montajes en pliegos y cotizaciones en formato cuarto de pliego (33x48 cm) y tamaño carta digital.
             </p>
           </div>
-          <div className="flex items-center gap-3 bg-slate-50 border border-slate-200/80 px-3.5 py-1.5 rounded-lg text-xs shrink-0 select-none">
-            <TrendingUp className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span className="text-slate-500 font-semibold">Escala de Utilidad:</span>
-            <span className="font-mono text-slate-750 font-bold">
-              1-20u: <span className="text-indigo-600">100%</span> • 21-50u: <span className="text-indigo-600">70%</span> • 51u+: <span className="text-indigo-600">50%</span>
-            </span>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+            <div className="flex items-center gap-3 bg-slate-50 border border-slate-200/80 px-3.5 py-1.5 rounded-lg text-xs select-none">
+              <TrendingUp className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span className="text-slate-500 font-semibold">Escala de Utilidad:</span>
+              <span className="font-mono text-slate-750 font-bold">
+                1-20u: <span className="text-indigo-650">100%</span> • 21-50u: <span className="text-indigo-650">70%</span> • 51u+: <span className="text-indigo-650">50%</span>
+              </span>
+            </div>
+            
+            <div className="flex items-center gap-2 bg-slate-50 border border-slate-200/80 px-3 py-1.5 rounded-lg text-xs">
+              <span className="text-slate-500 font-bold uppercase tracking-wider text-[9px]">Tasa Cobro Bs:</span>
+              <select
+                value={rateType}
+                onChange={(e) => setRateType(e.target.value as any)}
+                className="bg-white border border-slate-200 text-slate-755 text-xs px-2 py-0.5 rounded outline-none cursor-pointer font-medium"
+              >
+                <option value="bcv">BCV (Bs. {(liveBcv || 36.5).toFixed(2)})</option>
+                <option value="paralelo">Paralelo (Bs. {(liveParalelo || 42.0).toFixed(2)})</option>
+                <option value="manual">Manual</option>
+              </select>
+              {rateType === 'manual' && (
+                <input
+                  type="number"
+                  step="0.01"
+                  placeholder="Bs/$"
+                  value={customRate}
+                  onChange={(e) => setCustomRate(e.target.value)}
+                  className="w-16 px-1 py-0.5 border border-slate-250 rounded text-center font-mono text-xs outline-none bg-white font-bold"
+                />
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -932,6 +968,7 @@ export default function DigitalCalculator() {
                 selectedFormat={activeTab === 'talonarios' ? { id: 'format-1-4-pliego', name: '1/4 de Pliego', width: 33, height: 48, usefulWidth: 32, usefulHeight: 47, divisorPapel: 4, blockedR1: false } as any : selectedFormat}
                 selectedPaper={activeTab === 'talonarios' ? selectedTalonarioPaper : selectedPaper}
                 units={activeTab === 'talonarios' ? talonarioParams.cantidadTalonarios : params.units}
+                exchangeRate={activeExchangeRate}
               />
             )}
 
